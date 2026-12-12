@@ -2,6 +2,8 @@
 
 For a beginner-friendly deployment walkthrough, see
 [DEPLOYMENT-GUIDE.md](./DEPLOYMENT-GUIDE.md).
+For this repository's Neon connection and local database details, see
+[NEON-SETUP.md](./NEON-SETUP.md).
 
 ## Local development
 
