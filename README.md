@@ -34,3 +34,12 @@ DATABASE_URL=postgresql://USER:PASSWORD@YOUR-NEON-HOST/DATABASE?sslmode=require
 
 FRONTEND_URL=http://localhost:5173,http://127.0.0.1:5173
 VITE_API_BASE_URL=http://localhost:8000
+
+
+docker compose up --build
+
+npm.cmd --prefix .\frontend run dev
+
+uvicorn main:app --app-dir backend --reload --port 8000
+
+uvicorn main:app --app-dir backend --reload
