@@ -20,6 +20,7 @@ services:
       context: ./backend
     environment:
       DATABASE_URL: postgresql://fastapi:local-dev-password@db:5432/fastapi_auth
+      NEON_DATABASE_URL: ${NEON_DATABASE_URL:-${DATABASE_URL:?Set DATABASE_URL or NEON_DATABASE_URL to your Neon connection string}}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
       JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-before-deploy}
     ports:

@@ -1,10 +1,11 @@
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
+import psycopg
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
@@ -13,6 +14,7 @@ from routes.login import login
 from routes.register import register
 from routes.users import get_users
 from security import auth_response, current_user, hash_password
+from storage import create_user
 
 
 class RegisterTests(unittest.TestCase):
@@ -47,6 +49,66 @@ class RegisterTests(unittest.TestCase):
 
         self.assertEqual(error.exception.status_code, 409)
         create_user_mock.assert_called_once()
+
+
+class DualStorageTests(unittest.TestCase):
+    @patch("storage._insert_user", return_value=True)
+    @patch("storage.NEON_DATABASE_URL", None)
+    @patch("storage.DATABASE_URL", "docker-db")
+    def test_create_user_uses_primary_database_when_neon_not_configured(
+        self, insert_user_mock
+    ):
+        user = {"id": "user-1", "email": "test@example.com"}
+
+        self.assertTrue(create_user(user))
+
+        insert_user_mock.assert_called_once_with("docker-db", user)
+
+    @patch("storage._insert_user", side_effect=[True, True])
+    @patch("storage.NEON_DATABASE_URL", "neon-db")
+    @patch("storage.DATABASE_URL", "docker-db")
+    def test_create_user_writes_to_docker_and_neon(self, insert_user_mock):
+        user = {"id": "user-1", "email": "test@example.com"}
+
+        self.assertTrue(create_user(user))
+
+        self.assertEqual(
+            insert_user_mock.call_args_list,
+            [
+                call("docker-db", user),
+                call("neon-db", user),
+            ],
+        )
+
+    @patch("storage._delete_user")
+    @patch("storage._insert_user", side_effect=[True, False])
+    @patch("storage.NEON_DATABASE_URL", "neon-db")
+    @patch("storage.DATABASE_URL", "docker-db")
+    def test_neon_duplicate_rolls_back_docker_insert(
+        self, insert_user_mock, delete_user_mock
+    ):
+        user = {"id": "user-1", "email": "test@example.com"}
+
+        self.assertFalse(create_user(user))
+
+        delete_user_mock.assert_called_once_with("docker-db", "user-1")
+
+    @patch("storage._delete_user")
+    @patch(
+        "storage._insert_user",
+        side_effect=[True, psycopg.Error("Neon unavailable")],
+    )
+    @patch("storage.NEON_DATABASE_URL", "neon-db")
+    @patch("storage.DATABASE_URL", "docker-db")
+    def test_neon_failure_rolls_back_docker_and_surfaces_error(
+        self, insert_user_mock, delete_user_mock
+    ):
+        user = {"id": "user-1", "email": "test@example.com"}
+
+        with self.assertRaises(psycopg.Error):
+            create_user(user)
+
+        delete_user_mock.assert_called_once_with("docker-db", "user-1")
 
 
 class LoginTests(unittest.TestCase):

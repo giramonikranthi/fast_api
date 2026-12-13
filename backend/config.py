@@ -14,5 +14,6 @@ DATABASE_URL = os.getenv(
     "DATABASE_URL",
     "postgresql://fastapi:local-dev-password@localhost:5432/fastapi_auth",
 )
+NEON_DATABASE_URL = os.getenv("NEON_DATABASE_URL")
 ALGORITHM = "HS256"
 TOKEN_EXPIRY = 60

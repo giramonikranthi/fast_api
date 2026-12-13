@@ -12,8 +12,13 @@ never commit secrets. For the Docker test database and local frontend, set:
  
 ```dotenv
 DATABASE_URL=postgresql://fastapi:local-dev-password@localhost:5433/fastapi_auth
+NEON_DATABASE_URL=your-Neon-connection-string
 VITE_API_BASE_URL=http://localhost:8000
 ```
+
+The API writes new registrations to both the local Docker database and Neon.
+Set `NEON_DATABASE_URL` in the root `.env` to the Neon connection string; keep
+it secret and use Neon's pooled URL with SSL for application traffic.
 
 The app supplies local defaults for `FRONTEND_URL` and `JWT_SECRET` if they are
 not set. The Docker database is published on port `5433` to avoid conflicts

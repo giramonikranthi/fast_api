@@ -1,0 +1,16 @@
+test_current_user_loads_user_from_storage (test_auth_routes.CurrentUserTests.test_current_user_loads_user_from_storage) ... ok
+test_current_user_requires_credentials (test_auth_routes.CurrentUserTests.test_current_user_requires_credentials) ... ok
+test_create_user_uses_primary_database_when_neon_not_configured (test_auth_routes.DualStorageTests.test_create_user_uses_primary_database_when_neon_not_configured) ... ok
+test_create_user_writes_to_docker_and_neon (test_auth_routes.DualStorageTests.test_create_user_writes_to_docker_and_neon) ... ok
+test_neon_duplicate_rolls_back_docker_insert (test_auth_routes.DualStorageTests.test_neon_duplicate_rolls_back_docker_insert) ... ok
+test_neon_failure_rolls_back_docker_and_surfaces_error (test_auth_routes.DualStorageTests.test_neon_failure_rolls_back_docker_and_surfaces_error) ... ok
+test_login_accepts_valid_credentials (test_auth_routes.LoginTests.test_login_accepts_valid_credentials) ... ok
+test_login_rejects_unknown_email (test_auth_routes.LoginTests.test_login_rejects_unknown_email) ... ok
+test_register_persists_normalized_email (test_auth_routes.RegisterTests.test_register_persists_normalized_email) ... ok
+test_register_rejects_duplicate_email (test_auth_routes.RegisterTests.test_register_rejects_duplicate_email) ... ok
+test_user_listing_omits_password_hashes (test_auth_routes.UserListingTests.test_user_listing_omits_password_hashes) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.484s
+
+OK
